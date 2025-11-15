@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch Web Application</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0d0d1a;
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #00e1ff;
+        }
+
+        .stopwatch {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            width: 320px;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+
+        #display {
+            font-size: 48px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .buttons button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .start { background: #00e676; }
+        .pause { background: #ffca28; }
+        .reset { background: #ff5252; }
+        .lap { background: #00b0ff; }
+
+        .buttons button:hover {
+            opacity: 0.8;
+        }
+
+        .laps {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            border-top: 1px solid #444;
+            padding-top: 10px;
+        }
+
+        .laps div {
+            background: #111;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+    </style>
+
+</head>
+<body>
+
+    <h1>Stopwatch Web Application</h1>
+
+    <div class="stopwatch">
+        <div id="display">00:00:00.00</div>
+
+        <div class="buttons">
+            <button class="start" id="startBtn">Start</button>
+            <button class="pause" id="pauseBtn">Pause</button>
+            <button class="reset" id="resetBtn">Reset</button>
+            <button class="lap" id="lapBtn">Lap</button>
+        </div>
+
+        <div class="laps" id="laps"></div>
+    </div>
+
+    <script>
+        let milliseconds = 0;
+        let timer = null;
+        let running = false;
+
+        function updateDisplay() {
+            let ms = Math.floor((milliseconds % 1000) / 10);
+            let sec = Math.floor(milliseconds / 1000) % 60;
+            let min = Math.floor(milliseconds / (1000 * 60)) % 60;
+            let hr = Math.floor(milliseconds / (1000 * 60 * 60));
+
+            document.getElementById("display").innerText =
+                `${hr.toString().padStart(2, '0')}:` +
+                `${min.toString().padStart(2, '0')}:` +
+                `${sec.toString().padStart(2, '0')}.` +
+                `${ms.toString().padStart(2, '0')}`;
+        }
+
+        document.getElementById("startBtn").onclick = function () {
+            if (!running) {
+                running = true;
+                timer = setInterval(() => {
+                    milliseconds += 10;
+                    updateDisplay();
+                }, 10);
+            }
+        };
+
+        document.getElementById("pauseBtn").onclick = function () {
+            running = false;
+            clearInterval(timer);
+        };
+
+        document.getElementById("resetBtn").onclick = function () {
+            running = false;
+            clearInterval(timer);
+            milliseconds = 0;
+            updateDisplay();
+            document.getElementById("laps").innerHTML = "";
+        };
+
+        document.getElementById("lapBtn").onclick = function () {
+            if (!running) return;
+
+            let lapTime = document.getElementById("display").innerText;
+            let lapDiv = document.createElement("div");
+            lapDiv.innerText = "Lap: " + lapTime;
+            document.getElementById("laps").appendChild(lapDiv);
+        };
+    </script>
+
+</body>
+</html>
